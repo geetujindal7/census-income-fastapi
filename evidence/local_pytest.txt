@@ -1,0 +1,22 @@
+Python 3.12.16
+============================= test session starts ==============================
+platform linux -- Python 3.12.16, pytest-8.4.2, pluggy-1.7.0 -- /workspace/scratch/76f2df9c6d29/census-fastapi/.venv/bin/python
+cachedir: .pytest_cache
+rootdir: /workspace/scratch/76f2df9c6d29/census-fastapi
+plugins: anyio-4.10.0
+collecting ... collected 12 items
+
+tests/test_api.py::test_get_root PASSED                                  [  8%]
+tests/test_api.py::test_post_lower_income PASSED                         [ 16%]
+tests/test_api.py::test_post_higher_income PASSED                        [ 25%]
+tests/test_api.py::test_post_invalid_body PASSED                         [ 33%]
+tests/test_api.py::test_openapi_has_examples_with_all_original_fields PASSED [ 41%]
+tests/test_model.py::test_train_model PASSED                             [ 50%]
+tests/test_model.py::test_compute_model_metrics PASSED                   [ 58%]
+tests/test_model.py::test_inference PASSED                               [ 66%]
+tests/test_model.py::test_preprocessing_reuses_encoder_for_unseen_category PASSED [ 75%]
+tests/test_model.py::test_artifact_round_trip PASSED                     [ 83%]
+tests/test_model.py::test_slice_metrics_covers_every_education_value PASSED [ 91%]
+tests/test_model.py::test_final_artifacts_are_loadable PASSED            [100%]
+
+============================== 12 passed in 7.84s ==============================

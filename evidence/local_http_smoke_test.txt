@@ -1,0 +1,6 @@
+LOCAL HTTP smoke test (not remote deployment evidence)
+GET http://127.0.0.1:8765 200 {'message': 'Welcome to the Census Income Prediction API!'}
+POST http://127.0.0.1:8765/model 200 <=50K
+POST http://127.0.0.1:8765/model 200 >50K
+OpenAPI examples: ['lower_income', 'higher_income']
+All local HTTP smoke tests passed.
