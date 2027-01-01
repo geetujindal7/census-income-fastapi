@@ -1,0 +1,13 @@
+Remote verification of the deployed project
+Repository: https://github.com/geetujindal7/census-income-fastapi
+Branch: main
+Tested SHA: 4b473722715bfbb9aed05c9d31c5358f32b124e5
+GitHub workflow: Continuous Integration
+Result: success, confirmed through GitHub REST API
+Run: https://github.com/geetujindal7/census-income-fastapi/actions/runs/53184970768
+Live API: https://census-income-api-nd06.onrender.com/
+Render deployment: shown Live on the free plan; commit 4b47372 (user-provided dashboard screenshot)
+Live GET: correct JSON greeting (user-provided browser screenshot)
+Live POST: real execution returned HTTP 200 and model inference >50K
+Deployment configuration: render.yaml sets autoDeployTrigger: checksPass
+The main branch protection status must be verified and enabled before final submission.

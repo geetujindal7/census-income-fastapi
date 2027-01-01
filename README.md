@@ -3,8 +3,8 @@
 An educational machine learning project using the Udacity Census Income starter repository, with a Random Forest classifier, fitted preprocessing, holdout and slice metrics, FastAPI inference, unit tests, and GitHub Actions + Render configuration.
 
 **Repository platform:** GitHub  
-**Repository URL:** Add the URL of your final GitHub repository here after creating it (or include it in the submission comments).  
-**Live API URL:** Add your actual deployed Render service URL after deployment.
+**Repository URL:** https://github.com/geetujindal7/census-income-fastapi  
+**Live API URL:** https://census-income-api-nd06.onrender.com/
 
 The repository root is the project root; it contains `main.py`, `setup.py`, and `requirements.txt`. Development and validation use Python 3.12 (locally 3.12.16); CI and hosted deployment use Python 3.12.
 
@@ -59,92 +59,71 @@ Open http://127.0.0.1:8000/ for the welcome response and http://127.0.0.1:8000/d
 
 The test cases exercise the real model from disk; they do not mock prediction outputs.
 
-## 4. Publish to GitHub and enable CI
+## 4. GitHub Actions continuous integration
 
-The selected workflow is GitHub + Render. Create an empty public GitHub repository under your own account, with no generated README or .gitignore. Do not include credentials in repository files.
+The project is published to [GitHub](https://github.com/geetujindal7/census-income-fastapi) using the GitHub Actions workflow in `.github/workflows/ci.yml`. It runs pytest and flake8 on main/master pushes and pull requests using Python 3.12.
 
-The ZIP contains a local Git repository and commits. From the extracted project root, set an appropriate local Git author if needed. Add your real GitHub repository as the origin, and put its URL in this README. For example (replace the placeholder with the actual URL):
+The [successful CI run](https://github.com/geetujindal7/census-income-fastapi/actions/runs/53184970768) tested commit `4b47372` on the main branch, and the screenshot is included as `screenshots/continuous_integration.png`.
 
-```bash
-git status
-git remote -v
-git remote add origin https://github.com/YOUR_USERNAME/YOUR_REPOSITORY.git
-git add README.md
-git commit -m "Document GitHub repository URL"
-git push -u origin main
-```
+GitHub branch protection must be enabled on `main` with the **pytest and flake8** check required before merging. Any final evidence changes should be committed and pushed to the repository, then merged with CI passing.
 
-The `.github/workflows/ci.yml` runs both pytest and flake8 on push and pull requests against main/master using Python 3.12. On GitHub, verify the Actions run passes and then open repository Settings > Rules > Rulesets (or Branches > Branch protection). Protect `main`, require a pull request before merging and require the check named **pytest and flake8** to pass. Configure the rules to prevent bypass where supported, and make later changes through pull requests.
+## 5. Render continuous deployment
 
-Capture the green GitHub Actions run as `screenshots/continuous_integration.png` (the rubric alternatively accepts an accessible repository URL for this evidence).
+The public API is deployed on Render using the included Blueprint `render.yaml`. The deployment screenshot shows the successful deployment of the same tested commit, `4b47372`, triggered by the Blueprint on the `main` branch. The service uses the free instance plan.
 
-## 5. Deploy to Render only after successful CI
-
-After the initial main-branch GitHub Actions run is green, sign in to Render and connect the GitHub account/repository (not the unauthenticated public repository URL). Create a Web Service or a Blueprint from the repository, targeting the protected `main` branch.
-
-The included `render.yaml` specifies a native Python web service with `autoDeployTrigger: checksPass`. If configuring manually, use:
+The Blueprint sets `autoDeployTrigger: checksPass`, so the GitHub integration gates automatic deployment on successful CI checks. The build command also explicitly runs pytest and flake8.
 
 | Render setting | Value |
 |---|---|
 | Branch | main |
 | Runtime | Python |
-| Root directory | repository root (leave blank) |
+| Root directory | repository root |
 | Build command | `python -m pip install -r requirements.txt && python -m pip install -e . && python -m pytest -q && python -m flake8 .` |
 | Start command | `python -m uvicorn main:app --host 0.0.0.0 --port $PORT` |
-| Health check path | / |
-| Auto-Deploy | After CI Checks Pass |
-| Python version | 3.12 (from the committed .python-version) |
+| Auto-deploy setting | After CI Checks Pass (`autoDeployTrigger: checksPass` in Blueprint) |
+| Python version | 3.12 (from .python-version) |
 
-The free instance plan is selected in the Blueprint; verify availability in your account before provisioning, and review any potential charges. Using Render's connected GitHub integration avoids storing a deploy hook or API key. The build also runs the tests and lint checks, providing an additional safety gate. See [Render's deployment instructions](https://render.com/docs/deploys#integrating-with-ci).
+Public endpoints:
 
-Once configured, confirm Render Settings shows **After CI Checks Pass** and capture `screenshots/continuous_deployment.png`. Wait for the deployment to succeed. Visit the actual deployed HTTPS root URL in a browser and capture `screenshots/live_get.png` with the greeting and address bar visible.
+- GET greeting: https://census-income-api-nd06.onrender.com/
+- Swagger API docs: https://census-income-api-nd06.onrender.com/docs
+- POST inference: https://census-income-api-nd06.onrender.com/model
 
-## 6. Query the deployed service
+No deploy hook or cloud credentials are required by this repository. The free instance can sleep during inactivity; allow the first request extra time.
 
-Use the HTTPS root URL shown in your Render dashboard (not localhost):
+## 6. Live API verification
+
+From the project root, run:
 
 ```bash
-python live_post.py https://YOUR-ACTUAL-SERVICE.onrender.com
+python live_post.py https://census-income-api-nd06.onrender.com
 ```
 
-The script uses the requests library to send one POST to /model, printing the requested URL, HTTP status code, and prediction. Capture the actual successful terminal output as `screenshots/live_post.png`. Never substitute a local response for a live request.
+The script sends one HTTP POST using requests to the live /model endpoint and prints the prediction and status. A real execution against the deployed API returned:
 
-## 7. Final submission checklist
+```
+POST https://census-income-api-nd06.onrender.com/model
+HTTP status code: 200
+Model inference: >50K
+```
 
-| Required item | State in the local project |
+The actual terminal screenshot is in `screenshots/live_post.png`, and the recorded live output is in `evidence/live_post_output.txt`.
+
+## 7. Evidence and final submission
+
+| Screenshot | Evidence |
 |---|---|
-| Original cleaned data, completed model functions and training script | Included |
-| Fitted model, encoder, label binarizer | Included and tested |
-| Unit tests and API tests for both classes | 12 tests pass locally |
-| Lint and sanity check | Pass locally |
-| Slice output and model card | Included |
-| Swagger UI documentation example | See `screenshots/example.png` |
-| GitHub Actions configuration | Included; remote run not yet performed |
-| Protected GitHub main branch and accessible repository URL | Configure in GitHub |
-| Render CI-gated automatic deployment | Blueprint included; provision and verify |
-| `continuous_integration.png` | Capture GitHub run (or supply accessible repo URL) |
-| `continuous_deployment.png` | Capture Render after CI-gated deployment |
-| `live_get.png` | Capture deployed root URL in browser |
-| `live_post.png` | Capture live POST script output |
-| Live POST script | Included; run against deployed URL |
+| `screenshots/example.png` | Swagger documentation with the complete request example |
+| `screenshots/continuous_integration.png` | Passing GitHub Actions run on main |
+| `screenshots/continuous_deployment.png` | Successful Render Blueprint deployment on the same tested commit |
+| `screenshots/live_get.png` | Browser response from the actual hosted root domain |
+| `screenshots/live_post.png` | Actual script output from the hosted API, including HTTP 200 and inference |
 
-The local evidence is not evidence of GitHub Actions or cloud deployment. The submission is not ready for final review until those cloud steps and screenshots are complete.
+The screenshot files and model artifacts are explicitly staged in the local evidence commit despite the starter ignore rules. To finalize a GitHub submission, push the evidence commit to the repository using a pull request if main is protected. Confirm the required checks pass and the latest deployment succeeds. The public repository URL is listed above. Submit using **Select GitHub repo** in Udacity's submission workflow.
 
-The starter's ignore rules for model artifacts and screenshots remain in force. The three Joblib artifacts and documentation screenshot are explicitly staged in the local repository when available. For screenshots you capture yourself:
+The screenshot of the successful Render deployment shows the deployment result, rather than the private Settings page; the checked-in Blueprint is the source of the After CI Checks Pass configuration.
 
-```bash
-git switch -c submission-evidence
-git add -f screenshots/continuous_integration.png
-git add -f screenshots/continuous_deployment.png
-git add -f screenshots/live_get.png
-git add -f screenshots/live_post.png
-git add README.md
-git diff --cached --name-only
-git commit -m "Add verified CI and live deployment evidence"
-git push -u origin submission-evidence
-```
-
-Open a pull request to main, confirm the required checks pass, merge, then verify the latest deployment succeeds. Do not commit any credentials, secret deploy-hook URLs, or confidential screenshots. Supply the actual public repository URL in the README or submission comments and select the GitHub repository in Udacity's submission interface.
+Be sure to verify that main is protected and all five screenshots are present in the final remote repository. Never expose secrets, deploy-hook URLs, or confidential data in commits or screenshots.
 
 ## Credits
 

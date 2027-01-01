@@ -1,0 +1,5 @@
+census-income-fastapi $ python live_post.py https://census-income-api-nd06.onrender.com
+POST https://census-income-api-nd06.onrender.com/model
+HTTP status code: 200
+Model inference: >50K
+census-income-fastapi $ 
