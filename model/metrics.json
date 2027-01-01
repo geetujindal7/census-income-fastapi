@@ -1,0 +1,13 @@
+{
+  "dataset_rows": 32561,
+  "train_rows": 26048,
+  "test_rows": 6513,
+  "test_positive": 1568,
+  "test_negative": 4945,
+  "predicted_positive": 1174,
+  "precision": 0.7896081771720613,
+  "recall": 0.5911989795918368,
+  "f1": 0.6761487964989059,
+  "accuracy": 0.8636573007830493,
+  "random_state": 42
+}
